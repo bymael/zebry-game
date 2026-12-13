@@ -5,12 +5,14 @@ import { handleSlash } from './handlers/slashHandler.js';
 import { handlePrefix } from './handlers/prefixHandler.js';
 import { onMessageCreate } from './handlers/passiveHandler.js';
 
+// Import de toutes les commandes (effet de bord : enregistrement)
 import './commands/owner/index.js';
 import './commands/admin/index.js';
 import './commands/economy/index.js';
 import './commands/games/index.js';
 import './commands/shop/index.js';
 import './commands/slash/index.js';
+import './commands/slash/help.js'; // <-- Import du menu d'aide
 
 const client = new Client({
   intents: [
@@ -24,6 +26,8 @@ const client = new Client({
 
 client.once(Events.ClientReady, (c) => {
   console.log(`✅ Zebry Game connecté : ${c.user.tag}`);
+  
+  // RÈGLE COMMUNE : statut Streaming "Zebry Dev 1.0"
   c.user.setPresence({
     activities: [{
       name: 'Zebry Dev 1.0',
@@ -46,7 +50,7 @@ client.on(Events.MessageCreate, (m) => {
 
 client.on(Events.GuildCreate, async (g) => {
   await pool.query(
-    `INSERT INTO guilds (guild_id, prefix) VALUES ($1, $2)
+    `INSERT INTO guilds (guild_id, prefix, balance) VALUES ($1, $2, 0)
      ON CONFLICT DO NOTHING`,
     [g.id, process.env.DEFAULT_PREFIX ?? '*']
   );
