@@ -2,8 +2,12 @@ import 'dotenv/config';
 import { REST, Routes, SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 
 const commands = [
-  // ---------- PUBLIC ----------
+  // ==========================================
+  // COMMANDES PUBLIQUES & JEUX
+  // ==========================================
   new SlashCommandBuilder().setName('ping').setDescription('Répond pong'),
+
+  new SlashCommandBuilder().setName('help').setDescription('Affiche le menu d\'aide'),
 
   new SlashCommandBuilder().setName('regles').setDescription('Affiche les règles d\'un jeu')
     .addStringOption(o => o.setName('jeu').setDescription('Nom du jeu (vide = tous)').setRequired(false)
@@ -20,9 +24,11 @@ const commands = [
   new SlashCommandBuilder().setName('bal').setDescription('Affiche ton solde')
     .addUserOption(o => o.setName('membre').setDescription('Voir le solde d\'un membre').setRequired(false)),
 
-  new SlashCommandBuilder().setName('leaderboard').setDescription('Top 10 des fortunes'),
+  new SlashCommandBuilder().setName('leaderboard').setDescription('Top 10 des fortunes du serveur'),
+  new SlashCommandBuilder().setName('leaderboard-serveur').setDescription('Top 10 des serveurs les plus riches'),
   new SlashCommandBuilder().setName('free').setDescription('Récupère une récompense gratuite'),
 
+  // JEUX
   new SlashCommandBuilder().setName('roulette').setDescription('Joue à la roulette')
     .addIntegerOption(o => o.setName('mise').setDescription('Montant').setRequired(true).setMinValue(1))
     .addStringOption(o => o.setName('pari').setDescription('rouge/noir/pair/impair/1st/2nd/3rd/1-36').setRequired(true)),
@@ -47,14 +53,36 @@ const commands = [
   new SlashCommandBuilder().setName('poker').setDescription('Joue une main de poker contre le bot')
     .addIntegerOption(o => o.setName('mise').setDescription('Montant').setRequired(true).setMinValue(1)),
 
+  new SlashCommandBuilder().setName('reaction-smash').setDescription('Joue au Reaction Smash')
+    .addIntegerOption(o => o.setName('mise').setDescription('Montant').setRequired(true).setMinValue(1)),
+
+  new SlashCommandBuilder().setName('clickmoji').setDescription('Joue au Clickmoji')
+    .addIntegerOption(o => o.setName('mise').setDescription('Montant').setRequired(true).setMinValue(1)),
+
+  new SlashCommandBuilder().setName('russian-roulette').setDescription('Joue à la roulette russe')
+    .addIntegerOption(o => o.setName('mise').setDescription('Montant').setRequired(true).setMinValue(1)),
+
+  // BOUTIQUE UTILISATEUR
   new SlashCommandBuilder().setName('shop').setDescription('Affiche la boutique'),
   new SlashCommandBuilder().setName('buy').setDescription('Achète un item')
     .addStringOption(o => o.setName('item').setDescription('Nom de l\'item').setRequired(true)),
   new SlashCommandBuilder().setName('inventory').setDescription('Affiche ton inventaire'),
+  new SlashCommandBuilder().setName('equip').setDescription('Équipe un item de ton inventaire')
+    .addIntegerOption(o => o.setName('numero').setDescription('Numéro de l\'item').setRequired(true).setMinValue(1)),
+  new SlashCommandBuilder().setName('unequip').setDescription('Déséquipe un item de ton inventaire')
+    .addIntegerOption(o => o.setName('numero').setDescription('Numéro de l\'item').setRequired(true).setMinValue(1)),
 
-  // ---------- ADMIN SERVEUR ----------
+  // ==========================================
+  // ADMIN SERVEUR (ManageGuild)
+  // ==========================================
   new SlashCommandBuilder().setName('set-prefix').setDescription('Change le préfixe des commandes du serveur')
     .addStringOption(o => o.setName('prefix').setDescription('1 à 3 caractères, ou "reset"').setRequired(true).setMaxLength(10))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+
+  new SlashCommandBuilder().setName('game').setDescription('Autorise ou interdit les jeux dans un salon')
+    .addStringOption(o => o.setName('action').setDescription('Autoriser ou interdire').setRequired(true)
+      .addChoices({ name: 'Autoriser', value: 'allow' }, { name: 'Interdire', value: 'deny' }))
+    .addChannelOption(o => o.setName('salon').setDescription('Le salon').setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
   new SlashCommandBuilder().setName('set-money-symbol').setDescription('Change le symbole monétaire')
@@ -104,16 +132,40 @@ const commands = [
   new SlashCommandBuilder().setName('settings').setDescription('Affiche les paramètres du serveur')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
+  // ITEMS
   new SlashCommandBuilder().setName('item-create').setDescription('Crée un item dans la boutique')
     .addStringOption(o => o.setName('nom').setDescription('Nom de l\'item').setRequired(true))
     .addIntegerOption(o => o.setName('prix').setDescription('Prix').setRequired(true).setMinValue(0))
     .addStringOption(o => o.setName('description').setDescription('Description').setRequired(false))
     .addRoleOption(o => o.setName('role').setDescription('Rôle donné à l\'achat').setRequired(false))
+    .addStringOption(o => o.setName('cible').setDescription('Pour qui ?').setRequired(true)
+      .addChoices({ name: 'Utilisateur', value: 'user' }, { name: 'Serveur', value: 'server' }))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+
+  new SlashCommandBuilder().setName('item-view').setDescription('Voir les paramètres d\'un item')
+    .addStringOption(o => o.setName('nom').setDescription('Nom').setRequired(true))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+
+  new SlashCommandBuilder().setName('item-edit').setDescription('Modifier un item')
+    .addStringOption(o => o.setName('nom').setDescription('Nom').setRequired(true))
+    .addStringOption(o => o.setName('champ').setDescription('Champ').setRequired(true)
+      .addChoices({ name: 'Prix', value: 'price' }, { name: 'Description', value: 'description' }, { name: 'Rôle', value: 'role' }))
+    .addStringOption(o => o.setName('valeur').setDescription('Nouvelle valeur').setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
   new SlashCommandBuilder().setName('item-delete').setDescription('Supprime un item')
     .addStringOption(o => o.setName('nom').setDescription('Nom').setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+
+  // SHOP SERVEUR
+  new SlashCommandBuilder().setName('server-shop').setDescription('Affiche le magasin des serveurs'),
+  new SlashCommandBuilder().setName('server-buy').setDescription('Achète un item du magasin des serveurs')
+    .addStringOption(o => o.setName('item').setDescription('Nom de l\'item').setRequired(true)),
+  new SlashCommandBuilder().setName('server-inventory').setDescription('Affiche l\'inventaire du serveur'),
+  new SlashCommandBuilder().setName('server-equip').setDescription('Équipe un item de serveur')
+    .addIntegerOption(o => o.setName('numero').setDescription('Numéro de l\'item').setRequired(true).setMinValue(1)),
+  new SlashCommandBuilder().setName('server-unequip').setDescription('Déséquipe un item de serveur')
+    .addIntegerOption(o => o.setName('numero').setDescription('Numéro de l\'item').setRequired(true).setMinValue(1)),
 ].map(c => c.toJSON());
 
 const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
