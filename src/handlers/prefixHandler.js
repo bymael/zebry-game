@@ -27,17 +27,20 @@ export async function handlePrefix(message, client) {
   if (message.author.bot) return;
 
   const prefix = await getPrefix(message);
+  const hasMention = message.mentions.has(client.user);
 
-  // RÈGLE COMMUNE : quand le bot est mentionné, répondre avec le préfixe
-  // et un rappel rapide pour l'aide.
-  if (message.mentions.has(client.user)) {
-    // On ne déclenche le ping que si la mention est "seule" ou suivie de "help"/"aide"
-    const content = message.content
+  // Nettoyer la mention du contenu pour le parsing
+  let content = message.content;
+  if (hasMention) {
+    content = content
       .replace(new RegExp(`<@!?${client.user.id}>`, 'g'), '')
-      .trim()
-      .toLowerCase();
+      .trim();
+  }
 
-    if (content === '' || content === 'help' || content === 'aide') {
+  // RÈGLE COMMUNE : ping — mention seule ou avec "help"/"aide"
+  if (hasMention) {
+    const lower = content.toLowerCase();
+    if (lower === '' || lower === 'help' || lower === 'aide') {
       return message.reply({
         embeds: [{
           title: '🦓 Zebry Game',
@@ -51,11 +54,9 @@ export async function handlePrefix(message, client) {
     }
   }
 
-  // Les commandes préfixées ne sont cherchées que dans les serveurs (économie par serveur)
-  // MAIS les commandes ownerOnly doivent fonctionner en MP.
-  if (!message.content.startsWith(prefix)) return;
+  if (!content.startsWith(prefix)) return;
 
-  const raw = message.content.slice(prefix.length).trim();
+  const raw = content.slice(prefix.length).trim();
   if (!raw) return;
 
   const tokens = raw.split(/\s+/);
@@ -72,11 +73,9 @@ export async function handlePrefix(message, client) {
   }
   if (!cmd) return;
 
-  // Si la commande est ownerOnly, vérifier l'owner AVANT tout (fonctionne en MP)
   if (cmd.ownerOnly) {
     if (!(await isBotOwner(message.author.id))) return;
   } else {
-    // Les commandes non-owner nécessitent un serveur (économie par serveur)
     if (!message.guild) return;
   }
 
