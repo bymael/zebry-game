@@ -5,7 +5,6 @@ import { handleSlash } from './handlers/slashHandler.js';
 import { handlePrefix } from './handlers/prefixHandler.js';
 import { onMessageCreate } from './handlers/passiveHandler.js';
 
-// Effet de bord : enregistre toutes les commandes
 import './commands/owner/index.js';
 import './commands/admin/index.js';
 import './commands/economy/index.js';
@@ -18,20 +17,18 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
-    GatewayIntentBits.GuildMembers, // utile pour l'attribution de rôles à l'achat
+    GatewayIntentBits.GuildMembers,
   ],
   partials: [Partials.Channel],
 });
 
 client.once(Events.ClientReady, (c) => {
   console.log(`✅ Zebry Game connecté : ${c.user.tag}`);
-
-  // RÈGLE COMMUNE : statut Streaming "Zebry Dev 1.0"
   c.user.setPresence({
     activities: [{
       name: 'Zebry Dev 1.0',
       type: ActivityType.Streaming,
-      url: 'https://twitch.tv/zebry', // URL obligatoire pour le type Streaming
+      url: 'https://twitch.tv/zebry',
     }],
     status: 'online',
   });
@@ -43,11 +40,10 @@ client.on(Events.InteractionCreate, (i) => {
 });
 
 client.on(Events.MessageCreate, (m) => {
-  handlePrefix(m, client);   // gère le ping + les commandes préfixées
-  onMessageCreate(m);        // gains passifs (ignore les MP)
+  handlePrefix(m, client);
+  onMessageCreate(m);
 });
 
-// Enregistre le serveur à l'arrivée
 client.on(Events.GuildCreate, async (g) => {
   await pool.query(
     `INSERT INTO guilds (guild_id, prefix) VALUES ($1, $2)
